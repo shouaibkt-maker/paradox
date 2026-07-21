@@ -56,6 +56,23 @@
     z-index: 1;
   }
 
+  /* ---- background logo ---- */
+  .bg-logo {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(70vw, 640px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   /* ---- header ---- */
   header {
     display: flex;
@@ -268,12 +285,14 @@
     header .env { display: none; }
     header { justify-content: center; }
     footer { flex-direction: column; gap: 10px; }
+    .bg-logo { width: min(60vw, 300px); top: 40%; }
   }
 </style>
 </head>
 <body>
 
 <div class="grain"></div>
+<div class="bg-logo"><img src="assets/lockup-mark.png" alt=""></div>
 
 <div class="frame">
 
