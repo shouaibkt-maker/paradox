@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARADOX — The Archive</title>
+<meta name="description" content="PARADOX. The Archive. Not for everyone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/symbol-mark.png">
+<style>
+  :root {
+    --bg: #0B0B0B;
+    --bg2: #151515;
+    --ink: #E8E0D3;
+    --ink-dim: rgba(232, 224, 211, 0.5);
+    --line: rgba(232, 224, 211, 0.14);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Archivo', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+  .black { font-family: 'Archivo Black', sans-serif; }
+
+  /* ===================== INTRO — ACCESS GRANTED ===================== */
+  #intro {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  #intro.fade-out { animation: introFadeOut 1s var(--ease) forwards; }
+  @keyframes introFadeOut { to { opacity: 0; visibility: hidden; } }
+
+  .intro-step { position: absolute; opacity: 0; letter-spacing: 0.4em; text-transform: uppercase; }
+  #introGranted {
+    font-size: clamp(16px, 3vw, 24px);
+    animation: stepFade 2.2s var(--ease) forwards;
+  }
+  #introWelcome {
+    font-size: clamp(13px, 1.8vw, 16px);
+    line-height: 2.4;
+    letter-spacing: 0.32em;
+    animation: stepFade 3.4s var(--ease) 1.8s forwards;
+  }
+  #introWelcome .big {
+    display: block;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(28px, 6vw, 52px);
+    letter-spacing: 0.06em;
+    margin: 10px 0;
+  }
+  @keyframes stepFade {
+    0% { opacity: 0; transform: translateY(10px); }
+    18% { opacity: 1; transform: translateY(0); }
+    82% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ===================== SHARED HEADER ===================== */
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px clamp(20px, 4vw, 48px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .brand img { height: 26px; width: auto; display: block; }
+  header.top .back {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--ink-dim); transition: color 0.3s var(--ease);
+  }
+  header.top .back:hover { color: var(--ink); }
+  header.top .label {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-dim);
+  }
+
+  main { max-width: 1100px; margin: 0 auto; }
+
+  /* ===================== ARCHIVE GRID ===================== */
+  #view-grid { display: none; }
+  #view-grid.active { display: block; }
+
+  .grid-intro {
+    text-align: center;
+    padding: clamp(50px, 10vh, 100px) 20px clamp(30px, 6vh, 60px);
+  }
+  .grid-intro .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: var(--ink-dim); }
+  .grid-intro h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(32px, 6vw, 56px);
+    letter-spacing: 0.08em;
+    margin-top: 18px;
+  }
+
+  .archive-card {
+    display: flex; flex-direction: column; align-items: center;
+    padding: clamp(36px, 7vh, 70px) 20px;
+    border-top: 1px solid var(--line);
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  }
+  .archive-card.in-view { opacity: 1; transform: translateY(0); }
+
+  .archive-media {
+    width: min(78vw, 480px);
+    aspect-ratio: 4 / 5;
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .archive-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .archive-media .veil-num {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(40px, 8vw, 64px);
+    color: rgba(232, 224, 211, 0.08);
+  }
+  .archive-media .veil-symbol { position: absolute; width: 34px; opacity: 0.14; }
+
+  .archive-num {
+    margin-top: clamp(24px, 4vh, 36px);
+    font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-dim);
+  }
+  .archive-name {
+    margin-top: 10px;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(22px, 4vw, 36px);
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+  .archive-enter {
+    margin-top: 20px;
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    padding-bottom: 3px; border-bottom: 1px solid var(--ink);
+    transition: opacity 0.35s var(--ease), letter-spacing 0.35s var(--ease);
+  }
+  .archive-card:not(.sealed) .archive-enter:hover { letter-spacing: 0.42em; opacity: 0.7; }
+
+  .archive-card.sealed { opacity: 0.5; }
+  .archive-card.sealed.in-view { opacity: 0.4; }
+  .archive-card.sealed .archive-media { border-style: dashed; }
+  .archive-card.sealed .archive-name { color: var(--ink-dim); font-size: clamp(14px, 2vw, 18px); letter-spacing: 0.3em; }
+
+  /* ===================== LOADING TRANSITION ===================== */
+  #loading {
+    position: fixed; inset: 0; z-index: 150;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s var(--ease);
+  }
+  #loading.show { opacity: 1; pointer-events: auto; }
+  #loading .txt { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-dim); }
+  #loading .bar { width: 160px; height: 1px; background: var(--line); overflow: hidden; }
+  #loading .bar span { display: block; height: 100%; width: 0%; background: var(--ink); }
+  #loading.show .bar span { animation: loadLine 0.8s var(--ease) forwards; }
+  @keyframes loadLine { to { width: 100%; } }
+
+  /* ===================== PRODUCT PAGE ===================== */
+  #view-product { display: none; }
+  #view-product.active { display: block; }
+  .product-fade { animation: fadeIn 0.8s var(--ease) both; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .p-section {
+    padding: clamp(40px, 8vh, 80px) 20px;
+    border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .p-image {
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 4 / 5;
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .p-image img { width: 100%; height: 100%; object-fit: cover; }
+  .p-image .cap {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--ink-dim);
+  }
+  .p-image .veil-symbol { width: 30px; opacity: 0.12; }
+
+  .p-heading { padding: clamp(50px, 9vh, 90px) 20px clamp(20px, 4vh, 40px); text-align: center; }
+  .p-heading .num { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-dim); }
+  .p-heading h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(30px, 6vw, 54px);
+    letter-spacing: 0.05em;
+    margin-top: 14px;
+  }
+
+  .p-desc {
+    max-width: 560px; margin: 0 auto;
+    padding: clamp(30px, 5vh, 50px) 20px;
+    font-size: 13px; line-height: 2; letter-spacing: 0.03em; color: var(--ink-dim);
+    text-align: center; border-top: 1px solid var(--line);
+  }
+
+  .p-controls {
+    padding: clamp(30px, 5vh, 50px) 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .p-block { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .p-block .lbl { font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--ink-dim); }
+  .sizes { display: flex; gap: 10px; }
+  .size-pill {
+    width: 42px; height: 42px; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; letter-spacing: 0.05em;
+    transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .size-pill.active { border-color: var(--ink); color: var(--ink); }
+  .size-pill:not(.active) { color: var(--ink-dim); }
+
+  .qty { display: flex; align-items: center; border: 1px solid var(--line); }
+  .qty button { width: 40px; height: 40px; font-size: 16px; }
+  .qty span { width: 40px; text-align: center; font-size: 13px; }
+
+  .add-cart {
+    margin-top: 6px;
+    width: min(320px, 80vw);
+    padding: 16px 26px;
+    background: var(--ink); color: var(--bg);
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    transition: background 0.4s var(--ease), color 0.4s var(--ease), box-shadow 0.4s var(--ease), letter-spacing 0.4s var(--ease);
+  }
+  .add-cart:hover { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); letter-spacing: 0.3em; }
+
+  /* Continue exploring */
+  .continue { padding: clamp(50px, 9vh, 90px) 20px; border-top: 1px solid var(--line); text-align: center; }
+  .continue .kicker { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 30px; }
+  .continue-row {
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 480px; margin: 0 auto;
+    padding: 20px 4px; border-top: 1px solid var(--line);
+    transition: opacity 0.3s var(--ease);
+  }
+  .continue-row:last-child { border-bottom: 1px solid var(--line); }
+  .continue-row:hover { opacity: 0.6; }
+  .continue-row .txt { text-align: left; }
+  .continue-row .num { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-dim); }
+  .continue-row .name { font-family: 'Archivo Black', sans-serif; font-size: 15px; letter-spacing: 0.04em; margin-top: 4px; }
+  .continue-row .arrow { font-size: 16px; }
+
+  /* ===================== MODALS (overlay) ===================== */
+  .overlay {
+    position: fixed; inset: 0; z-index: 180;
+    background: rgba(11, 11, 11, 0.92);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .overlay-panel {
+    width: min(420px, 100%);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: clamp(32px, 6vh, 48px) clamp(24px, 5vw, 40px);
+    text-align: center;
+    animation: fadeUp 0.6s var(--ease) both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .overlay-panel .k1 { font-family: 'Archivo Black', sans-serif; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; }
+  .overlay-panel .pname { margin-top: 16px; font-family: 'Archivo Black', sans-serif; font-size: 20px; letter-spacing: 0.05em; }
+  .overlay-panel .k2 { margin-top: 8px; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-dim); }
+  .overlay-actions { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+  .ov-btn {
+    padding: 14px 20px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid var(--line); transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .ov-btn:hover { border-color: var(--ink); }
+  .ov-btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ov-btn.primary:hover { background: transparent; color: var(--ink); }
+
+  /* Checkout */
+  .checkout-panel { width: min(480px, 100%); text-align: left; }
+  .checkout-panel .k1 { text-align: center; }
+  .cfield { margin-top: 16px; }
+  .cfield label { display: block; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 8px; }
+  .cfield input, .cfield textarea {
+    width: 100%; background: transparent; border: 1px solid var(--line); color: var(--ink);
+    font-family: 'Archivo', sans-serif; font-size: 13px; padding: 12px 14px; outline: none;
+    transition: border-color 0.3s var(--ease);
+  }
+  .cfield input:focus, .cfield textarea:focus { border-color: var(--ink); }
+  .csummary { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-dim); letter-spacing: 0.05em; }
+  .csummary strong { color: var(--ink); }
+  .cerror { margin-top: 12px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-dim); opacity: 0; transition: opacity 0.3s var(--ease); text-align: center; }
+  .cerror.show { opacity: 1; }
+
+  @media (max-width: 560px) {
+    header.top .label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ACCESS GRANTED intro (plays only on bare entry, e.g. the private link from launch email/SMS) -->
+<div id="intro">
+  <div class="intro-step black" id="introGranted">Access Granted</div>
+  <div class="intro-step" id="introWelcome">
+    Welcome to Paradox
+    <span class="big black">THE ARCHIVE</span>
+    Not for everyone.
+  </div>
+</div>
+
+<!-- Loading transition between grid and product page -->
+<div id="loading">
+  <div class="txt">Loading Archive…</div>
+  <div class="bar"><span></span></div>
+</div>
+
+<!-- ================= ARCHIVE GRID ================= -->
+<div id="view-grid">
+  <header class="top">
+    <a class="brand" href="archive.html"><img src="assets/symbol-mark.png" alt="PARADOX"></a>
+    <span class="label">The Archive</span>
+  </header>
+  <main>
+    <div class="grid-intro">
+      <p class="kicker">Not for everyone</p>
+      <h1 class="black">THE ARCHIVE</h1>
+    </div>
+    <div id="cardsHost"></div>
+  </main>
+</div>
+
+<!-- ================= PRODUCT PAGE ================= -->
+<div id="view-product">
+  <header class="top">
+    <a class="brand" href="archive.html"><img src="assets/symbol-mark.png" alt="PARADOX"></a>
+    <a class="back" id="backLink" href="#/">← Archive</a>
+  </header>
+  <main id="productHost"></main>
+</div>
+
+<!-- Add to cart confirmation -->
+<div class="overlay" id="cartOverlay">
+  <div class="overlay-panel">
+    <div class="k1 black">Archive Secured.</div>
+    <div class="pname" id="cartProductName"></div>
+    <div class="k2">Has been added.</div>
+    <div class="overlay-actions">
+      <button class="ov-btn" id="continueExploringBtn">Continue Exploring</button>
+      <button class="ov-btn primary" id="goCheckoutBtn">Checkout</button>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout -->
+<div class="overlay" id="checkoutOverlay">
+  <div class="overlay-panel checkout-panel" id="checkoutBody"></div>
+</div>
+
+<script>
+  /* ============================================================
+     DATA — one entry per archive. Only `images` need real photos;
+     drop hero/front/back/lifestyle/detail/packaging URLs in here
+     later and everything else (grid, product page, transitions)
+     already works. `price` is a placeholder — edit per archive.
+  ============================================================ */
+  const ARCHIVES = [
+    { id: '001', name: 'THERE IS NO PEACE', price: 450, sealed: false, images: {} },
+    { id: '002', name: 'NOTHING TO PROVE', price: 450, sealed: false, images: {} },
+    { id: '003', name: 'RECOGNITION', price: 450, sealed: false, images: {} },
+    { id: '004', name: 'WOAT', price: 450, sealed: false, images: {} },
+    { id: '005', name: 'VIVE LE CLUB', price: 450, sealed: false, images: {} },
+    { id: '006', name: '', price: 450, sealed: true, images: {} },
+    { id: '007', name: '', price: 450, sealed: true, images: {} },
+    { id: '008', name: '', price: 450, sealed: true, images: {} },
+    { id: '009', name: '', price: 450, sealed: true, images: {} },
+    { id: '010', name: '', price: 450, sealed: true, images: {} },
+  ];
+  const IMAGE_SLOTS = [
+    { key: 'hero', label: 'Hero' },
+    { key: 'front', label: 'Studio — Front' },
+    { key: 'back', label: 'Studio — Back' },
+    { key: 'lifestyle', label: 'Lifestyle Editorial' },
+    { key: 'detail', label: 'Detail Close-up' },
+    { key: 'packaging', label: 'Packaging' },
+  ];
+  const bySlug = id => ARCHIVES.find(a => a.id === id);
+
+  function mediaBlock(archive, slotKey, slotLabel, big) {
+    const src = archive.images && archive.images[slotKey];
+    if (src) return `<img src="${src}" alt="${archive.name} — ${slotLabel}">`;
+    return `
+      <span class="veil-num black">${archive.id}</span>
+      <img class="veil-symbol" src="assets/symbol-mark.png" alt="" style="position:absolute;">
+      ${big ? `<span class="cap">${slotLabel}</span>` : ''}
+    `;
+  }
+
+  /* ---------------- GRID ---------------- */
+  function paintGrid() {
+    const host = document.getElementById('cardsHost');
+    host.innerHTML = ARCHIVES.map(a => `
+      <div class="archive-card ${a.sealed ? 'sealed' : ''}" data-id="${a.id}">
+        <div class="archive-media">${mediaBlock(a, 'hero', 'Hero')}</div>
+        <div class="archive-num">Archive ${a.id}</div>
+        <div class="archive-name black">${a.sealed ? 'Sealed' : a.name}</div>
+        ${a.sealed ? '' : `<button class="archive-enter enter-btn" data-id="${a.id}">Enter →</button>`}
+      </div>
+    `).join('');
+
+    host.querySelectorAll('.enter-btn').forEach(btn => {
+      btn.addEventListener('click', () => enterArchive(btn.dataset.id));
+    });
+
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
+    }, { threshold: 0.15 });
+    host.querySelectorAll('.archive-card').forEach(c => obs.observe(c));
+  }
+
+  function enterArchive(id) {
+    const loading = document.getElementById('loading');
+    loading.classList.add('show');
+    setTimeout(() => {
+      location.hash = '#/archive/' + id;
+      loading.classList.remove('show');
+    }, 800);
+  }
+
+  /* ---------------- PRODUCT PAGE ---------------- */
+  let selectedSize = null;
+  let qty = 1;
+
+  function paintProduct(id) {
+    const a = bySlug(id);
+    const host = document.getElementById('productHost');
+    if (!a || a.sealed) { host.innerHTML = '<div class="p-section">Archive not found.</div>'; return; }
+
+    selectedSize = null;
+    qty = 1;
+
+    host.innerHTML = `
+      <div class="product-fade">
+        ${IMAGE_SLOTS.map((s, i) => `
+          <div class="p-section" style="padding-top:${i === 0 ? 'clamp(40px,8vh,80px)' : ''}">
+            <div class="p-image">${mediaBlock(a, s.key, s.label, true)}</div>
+          </div>
+        `).join('')}
+
+        <div class="p-heading">
+          <div class="num">Archive ${a.id}</div>
+          <h1 class="black">${a.name}</h1>
+        </div>
+
+        <p class="p-desc">Description coming soon — this piece is part of the PARADOX Drop 001 archive.</p>
+
+        <div class="p-controls">
+          <div class="p-block">
+            <span class="lbl">Size</span>
+            <div class="sizes" id="sizeRow">
+              ${['S', 'M', 'L', 'XL'].map(s => `<button class="size-pill" data-size="${s}">${s}</button>`).join('')}
+            </div>
+          </div>
+          <div class="p-block">
+            <span class="lbl">Quantity</span>
+            <div class="qty">
+              <button id="qtyMinus">−</button>
+              <span id="qtyVal">1</span>
+              <button id="qtyPlus">+</button>
+            </div>
+          </div>
+          <button class="add-cart black" id="addCartBtn">Add to Cart</button>
+        </div>
+
+        <div class="continue">
+          <div class="kicker">Continue Exploring</div>
+          <div id="continueHost"></div>
+        </div>
+      </div>
+    `;
+
+    host.querySelectorAll('.size-pill').forEach(p => {
+      p.addEventListener('click', () => {
+        selectedSize = p.dataset.size;
+        host.querySelectorAll('.size-pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+      });
+    });
+    document.getElementById('qtyMinus').onclick = () => { qty = Math.max(1, qty - 1); document.getElementById('qtyVal').textContent = qty; };
+    document.getElementById('qtyPlus').onclick = () => { qty = qty + 1; document.getElementById('qtyVal').textContent = qty; };
+    document.getElementById('addCartBtn').onclick = () => {
+      if (!selectedSize) { selectedSize = 'M'; const m = host.querySelector('.size-pill[data-size="M"]'); if (m) m.classList.add('active'); }
+      openCartOverlay(a);
+    };
+
+    const others = ARCHIVES.filter(x => !x.sealed && x.id !== a.id).slice(0, 3);
+    document.getElementById('continueHost').innerHTML = others.map(o => `
+      <a class="continue-row" href="#/archive/${o.id}">
+        <div class="txt">
+          <div class="num">Archive ${o.id}</div>
+          <div class="name black">${o.name}</div>
+        </div>
+        <div class="arrow">→</div>
+      </a>
+    `).join('');
+
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- CART / CHECKOUT ---------------- */
+  let cartItem = null;
+
+  function openCartOverlay(archive) {
+    cartItem = { archive, size: selectedSize, qty };
+    document.getElementById('cartProductName').textContent = archive.name;
+    document.getElementById('cartOverlay').classList.add('show');
+  }
+  document.getElementById('continueExploringBtn').onclick = () => {
+    document.getElementById('cartOverlay').classList.remove('show');
+  };
+  document.getElementById('goCheckoutBtn').onclick = () => {
+    document.getElementById('cartOverlay').classList.remove('show');
+    openCheckout();
+  };
+
+  const SUPABASE_URL = 'https://zjxubzppgpyzsdrrvcfo.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqeHVienBwZ3B5enNkcnJ2Y2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MTQyMDcsImV4cCI6MjEwMDQ5MDIwN30.AUDSY-nIsn4pp--jiu5woSh81sVDeCpz7fBwfenF5xs';
+
+  function openCheckout() {
+    const { archive, size, qty } = cartItem;
+    const total = archive.price * qty;
+    const body = document.getElementById('checkoutBody');
+    body.innerHTML = `
+      <div class="k1 black">Complete Order</div>
+      <div class="cfield"><label>Full name</label><input id="coName" required></div>
+      <div class="cfield"><label>Phone</label><input id="coPhone" type="tel" value="+212 " required></div>
+      <div class="cfield"><label>City</label><input id="coCity" required></div>
+      <div class="cfield"><label>Address</label><input id="coAddress" required></div>
+      <div class="cfield"><label>Notes (optional)</label><textarea id="coNotes" rows="2"></textarea></div>
+      <div class="csummary">
+        <strong>${archive.name}</strong> — Size ${size} × ${qty}<br>
+        Total: <strong>${total} MAD</strong> (cash on delivery)
+      </div>
+      <p class="cerror" id="coError">Something went wrong. Please try again.</p>
+      <div class="overlay-actions">
+        <button class="ov-btn" id="coCancel">Cancel</button>
+        <button class="ov-btn primary" id="coSubmit">Confirm Order</button>
+      </div>
+    `;
+    document.getElementById('checkoutOverlay').classList.add('show');
+    document.getElementById('coCancel').onclick = () => document.getElementById('checkoutOverlay').classList.remove('show');
+    document.getElementById('coSubmit').onclick = submitOrder;
+  }
+
+  function submitOrder() {
+    const { archive, size, qty } = cartItem;
+    const name = document.getElementById('coName').value.trim();
+    const phone = document.getElementById('coPhone').value.trim();
+    const city = document.getElementById('coCity').value.trim();
+    const address = document.getElementById('coAddress').value.trim();
+    const notes = document.getElementById('coNotes').value.trim();
+    const errorEl = document.getElementById('coError');
+    if (!name || !phone || !city || !address) { errorEl.textContent = 'Please fill in all required fields.'; errorEl.classList.add('show'); return; }
+
+    const btn = document.getElementById('coSubmit');
+    btn.disabled = true; btn.textContent = 'Confirming…';
+    errorEl.classList.remove('show');
+
+    fetch(SUPABASE_URL + '/rest/v1/orders', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+      },
+      body: JSON.stringify({
+        brand: 'Paradox',
+        customer_name: name,
+        phone: phone,
+        city: city,
+        address: address,
+        items: [{ name: archive.name + ' (Archive ' + archive.id + ')', qty: qty, unitPrice: archive.price }],
+        total: archive.price * qty,
+        notes: notes + (notes ? ' — ' : '') + 'Size: ' + size,
+        source: 'website',
+      }),
+    })
+      .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(rows => {
+        const body = document.getElementById('checkoutBody');
+        body.innerHTML = `
+          <div class="k1 black">Order Received</div>
+          <div class="pname">${archive.name}</div>
+          <div class="k2">We'll reach out to confirm delivery.<br>Welcome to the archive.</div>
+          <div class="overlay-actions">
+            <button class="ov-btn primary" id="doneBtn">Continue Exploring</button>
+          </div>
+        `;
+        document.getElementById('doneBtn').onclick = () => {
+          document.getElementById('checkoutOverlay').classList.remove('show');
+          location.hash = '#/';
+        };
+      })
+      .catch(() => {
+        btn.disabled = false; btn.textContent = 'Confirm Order';
+        errorEl.textContent = 'Something went wrong. Please try again.';
+        errorEl.classList.add('show');
+      });
+  }
+
+  /* ---------------- ROUTER ---------------- */
+  function showView(name) {
+    document.getElementById('view-grid').classList.toggle('active', name === 'grid');
+    document.getElementById('view-product').classList.toggle('active', name === 'product');
+  }
+  function route() {
+    const h = location.hash;
+    if (h.startsWith('#/archive/')) {
+      paintProduct(h.replace('#/archive/', ''));
+      showView('product');
+    } else {
+      paintGrid();
+      showView('grid');
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------------- BOOT ---------------- */
+  function boot() {
+    if (!location.hash) {
+      // Bare entry — this is the private access link — play the intro.
+      const intro = document.getElementById('intro');
+      route();
+      setTimeout(() => {
+        intro.classList.add('fade-out');
+        setTimeout(() => { intro.remove(); }, 1100);
+      }, 4200);
+    } else {
+      document.getElementById('intro').remove();
+      route();
+    }
+  }
+  boot();
+</script>
+
+</body>
+</html>
