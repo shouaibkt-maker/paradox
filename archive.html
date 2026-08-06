@@ -376,17 +376,26 @@
      later and everything else (grid, product page, transitions)
      already works. `price` is a placeholder — edit per archive.
   ============================================================ */
+  // Looks up assets/archive/<id>/<slot>.jpg for each of the 6 image slots.
+  // Drop new files in that folder using the same names and they show up automatically.
+  function archiveImages(id) {
+    const obj = {};
+    ['hero', 'front', 'back', 'lifestyle', 'detail', 'packaging'].forEach(s => {
+      obj[s] = `assets/archive/${id}/${s}.jpg`;
+    });
+    return obj;
+  }
   const ARCHIVES = [
-    { id: '001', name: "THERE'S NO PEACE.", price: 450, sealed: false, images: {} },
-    { id: '002', name: 'NOTHING TO PROVE.', price: 450, sealed: false, images: {} },
-    { id: '003', name: 'UNKNOWN.', price: 450, sealed: false, images: {} },
-    { id: '004', name: 'WOAT.', price: 450, sealed: false, images: {} },
-    { id: '005', name: 'VOID.', price: 450, sealed: false, images: {} },
-    { id: '006', name: 'UNSCRIPTED.', price: 450, sealed: false, images: {} },
-    { id: '007', name: 'REBIRTH.', price: 450, sealed: false, images: {} },
-    { id: '008', name: 'ECLIPSE.', price: 450, sealed: false, images: {} },
-    { id: '009', name: '404.', price: 450, sealed: false, images: {} },
-    { id: '010', name: 'DELUSION.', price: 450, sealed: false, images: {} },
+    { id: '001', name: "THERE'S NO PEACE.", price: 450, sealed: false, images: archiveImages('001') },
+    { id: '002', name: 'NOTHING TO PROVE.', price: 450, sealed: false, images: archiveImages('002') },
+    { id: '003', name: 'UNKNOWN.', price: 450, sealed: false, images: archiveImages('003') },
+    { id: '004', name: 'WOAT.', price: 450, sealed: false, images: archiveImages('004') },
+    { id: '005', name: 'VOID.', price: 450, sealed: false, images: archiveImages('005') },
+    { id: '006', name: 'UNSCRIPTED.', price: 450, sealed: false, images: archiveImages('006') },
+    { id: '007', name: 'REBIRTH.', price: 450, sealed: false, images: archiveImages('007') },
+    { id: '008', name: 'ECLIPSE.', price: 450, sealed: false, images: archiveImages('008') },
+    { id: '009', name: '404.', price: 450, sealed: false, images: archiveImages('009') },
+    { id: '010', name: 'DELUSION.', price: 450, sealed: false, images: archiveImages('010') },
   ];
   const IMAGE_SLOTS = [
     { key: 'hero', label: 'Hero' },
