@@ -358,7 +358,7 @@
 
 <!-- Add to cart confirmation -->
 <div class="overlay" id="cartOverlay">
-  <div class="overlay-panel">
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Archive secured">
     <div class="k1 black">Archive Secured.</div>
     <div class="pname" id="cartProductName"></div>
     <div class="k2">Has been added.</div>
@@ -371,7 +371,7 @@
 
 <!-- Checkout -->
 <div class="overlay" id="checkoutOverlay">
-  <div class="overlay-panel checkout-panel" id="checkoutBody"></div>
+  <div class="overlay-panel checkout-panel" id="checkoutBody" role="dialog" aria-modal="true" aria-label="Checkout"></div>
 </div>
 
 <script>
@@ -444,12 +444,16 @@
     host.querySelectorAll('.archive-card').forEach(c => obs.observe(c));
   }
 
+  let entering = false;
   function enterArchive(id) {
+    if (entering) return;
+    entering = true;
     const loading = document.getElementById('loading');
     loading.classList.add('show');
     setTimeout(() => {
       location.hash = '#/archive/' + id;
       loading.classList.remove('show');
+      entering = false;
     }, 800);
   }
 
@@ -549,6 +553,15 @@
     document.getElementById('cartOverlay').classList.remove('show');
     openCheckout();
   };
+
+  // Click the dark backdrop (not the panel itself) or press Escape to dismiss either overlay.
+  document.querySelectorAll('.overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('show'); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.overlay.show').forEach(ov => ov.classList.remove('show'));
+  });
 
   const SUPABASE_URL = 'https://zjxubzppgpyzsdrrvcfo.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqeHVienBwZ3B5enNkcnJ2Y2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MTQyMDcsImV4cCI6MjEwMDQ5MDIwN30.AUDSY-nIsn4pp--jiu5woSh81sVDeCpz7fBwfenF5xs';
