@@ -234,18 +234,21 @@
   .notify {
     margin-top: clamp(24px, 4vh, 40px);
     display: flex;
+    flex-direction: column;
+    gap: 12px;
     width: min(440px, 90vw);
-    border: 1px solid var(--line);
     animation: fadeUp 1.1s var(--ease-premium) 0.85s both;
+  }
+  .notify-field {
+    border: 1px solid var(--line);
     transition: border-color 0.4s var(--ease-premium), box-shadow 0.4s var(--ease-premium);
   }
-  .notify:focus-within {
+  .notify-field:focus-within {
     border-color: var(--ink);
     box-shadow: 0 0 0 1px var(--ink), 0 0 26px rgba(198, 181, 163, 0.16);
   }
-  .notify input {
-    flex: 1;
-    min-width: 0;
+  .notify-field input {
+    width: 100%;
     background: transparent;
     border: none;
     outline: none;
@@ -255,7 +258,7 @@
     letter-spacing: 0.08em;
     padding: 16px 18px;
   }
-  .notify input::placeholder { color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.18em; font-size: 11px; }
+  .notify-field input::placeholder { color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.18em; font-size: 11px; }
   .notify button {
     background: var(--ink);
     color: var(--bg);
@@ -264,7 +267,7 @@
     font-size: 11px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    padding: 0 26px;
+    padding: 16px 26px;
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.45s var(--ease-premium), color 0.45s var(--ease-premium),
@@ -276,6 +279,22 @@
     letter-spacing: 0.3em;
     box-shadow: inset 0 0 0 1px var(--ink);
   }
+  .notify button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    letter-spacing: 0.2em;
+  }
+  .notify-error {
+    margin-top: 14px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    min-height: 12px;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-premium);
+  }
+  .notify-error.show { opacity: 1; }
 
   /* ---- access granted confirmation ---- */
   .access-granted {
@@ -429,9 +448,15 @@
     </div>
 
     <form class="notify" id="notifyForm">
-      <input type="email" id="notifyEmail" placeholder="Email address" required aria-label="Email address">
+      <div class="notify-field">
+        <input type="email" id="notifyEmail" placeholder="Email address" required aria-label="Email address">
+      </div>
+      <div class="notify-field">
+        <input type="tel" id="notifyPhone" placeholder="Phone number" required aria-label="Phone number">
+      </div>
       <button type="submit">Request Access</button>
     </form>
+    <p class="notify-error" id="notifyError" role="alert">Something went wrong. Please try again.</p>
 
     <div class="access-granted" id="accessGranted" aria-live="polite">
       <span class="access-title">Access request received</span>
@@ -531,31 +556,56 @@
     setInterval(updateCountdown, 1000);
 
     // ---- request access submission ----
-    // NOTE: the access number below is generated locally in this browser as a
-    // placeholder (localStorage-based counter), so it is NOT a true globally
-    // sequential number across all visitors. Wiring this form to a backend
-    // (e.g. Supabase) would let the number be assigned server-side on insert
-    // and be consistent for every visitor.
-    const ACCESS_NUMBER_BASE = 1000;
-    function getNextAccessNumber() {
-      const key = 'paradox_access_seq';
-      const current = parseInt(localStorage.getItem(key) || String(ACCESS_NUMBER_BASE), 10);
-      localStorage.setItem(key, String(current + 1));
-      return current;
+    // Inserts into the shared "tebbary-orders" Supabase project (public.access_requests
+    // table), the same backend used by the Orders Manager app, so every request is
+    // stored centrally and visible in the manager's Waitlist tab — not just this browser.
+    const SUPABASE_URL = 'https://zjxubzppgpyzsdrrvcfo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqeHVienBwZ3B5enNkcnJ2Y2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MTQyMDcsImV4cCI6MjEwMDQ5MDIwN30.AUDSY-nIsn4pp--jiu5woSh81sVDeCpz7fBwfenF5xs';
+
+    async function submitAccessRequest(email, phone) {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/access_requests', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation',
+        },
+        body: JSON.stringify({ email: email, phone: phone, brand: 'Paradox' }),
+      });
+      if (!res.ok) throw new Error('Insert failed: ' + res.status);
+      const rows = await res.json();
+      return rows[0];
     }
 
     const form = document.getElementById('notifyForm');
     const granted = document.getElementById('accessGranted');
     const numberEl = document.getElementById('accessNumber');
+    const errorEl = document.getElementById('notifyError');
+    const submitBtn = form.querySelector('button');
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const email = document.getElementById('notifyEmail').value.trim();
-      if (!email) return;
-      const num = getNextAccessNumber();
-      numberEl.textContent = '№ ' + String(num).padStart(4, '0');
-      form.hidden = true;
-      granted.classList.add('show');
+      const phone = document.getElementById('notifyPhone').value.trim();
+      if (!email || !phone) return;
+
+      errorEl.classList.remove('show');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Requesting…';
+
+      submitAccessRequest(email, phone)
+        .then((row) => {
+          numberEl.textContent = '№ ' + row.id;
+          form.hidden = true;
+          granted.classList.add('show');
+        })
+        .catch((err) => {
+          console.error(err);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Request Access';
+          errorEl.classList.add('show');
+        });
     });
   }
 </script>
