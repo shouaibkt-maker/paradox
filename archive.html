@@ -385,7 +385,7 @@
   // Drop new files in that folder using the same names and they show up automatically.
   function archiveImages(id) {
     const obj = {};
-    ['hero', 'front', 'back', 'lifestyle', 'detail', 'packaging'].forEach(s => {
+    ['hero', 'front', 'back'].forEach(s => {
       obj[s] = `assets/archive/${id}/${s}.jpg`;
     });
     return obj;
@@ -403,12 +403,8 @@
     { id: '010', name: 'DELUSION.', price: 450, sealed: false, images: archiveImages('010') },
   ];
   const IMAGE_SLOTS = [
-    { key: 'hero', label: 'Hero' },
-    { key: 'front', label: 'Studio — Front' },
-    { key: 'back', label: 'Studio — Back' },
-    { key: 'lifestyle', label: 'Lifestyle Editorial' },
-    { key: 'detail', label: 'Detail Close-up' },
-    { key: 'packaging', label: 'Packaging' },
+    { key: 'front', label: 'Front' },
+    { key: 'back', label: 'Back' },
   ];
   const bySlug = id => ARCHIVES.find(a => a.id === id);
 
