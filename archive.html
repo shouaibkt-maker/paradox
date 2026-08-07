@@ -182,40 +182,37 @@
   .product-fade { animation: fadeIn 0.8s var(--ease) both; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  .p-section {
-    padding: clamp(40px, 8vh, 80px) 20px;
-    border-top: 1px solid var(--line);
-    display: flex; flex-direction: column; align-items: center; text-align: center;
-  }
-  .p-image {
-    width: 100%;
-    max-width: 720px;
-    background: #f7f8fa;
-    border: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-  }
-  .p-image img { width: 100%; height: auto; display: block; }
-  .p-image .cap {
-    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-    font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--ink-dim);
-  }
-  .p-image .veil-symbol { width: 30px; opacity: 0.12; }
+  /* ---- product page: white editorial top (image + title + story) ---- */
+  .p-top { background: #FFFFFF; color: #111111; }
+  #view-product header.top { background: #FFFFFF; border-bottom: 1px solid #EEEEEE; }
+  #view-product header.top .brand img { filter: invert(1); }
+  #view-product header.top .back { color: rgba(17, 17, 17, 0.45); }
+  #view-product header.top .back:hover { color: #111111; }
 
-  .p-heading { padding: clamp(50px, 9vh, 90px) 20px clamp(20px, 4vh, 40px); text-align: center; }
-  .p-heading .num { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-dim); }
+  .p-hero { padding: clamp(30px, 6vh, 60px) 20px 0; display: flex; justify-content: center; }
+  .p-hero-media {
+    width: 100%;
+    max-width: 1000px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .p-hero-media img { width: 100%; height: auto; display: block; }
+
+  .p-heading { padding: clamp(40px, 7vh, 70px) 20px clamp(20px, 4vh, 40px); text-align: center; }
+  .p-heading .num { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(17, 17, 17, 0.4); }
   .p-heading h1 {
     font-family: 'Anton', sans-serif;
     font-size: clamp(30px, 6vw, 54px);
     letter-spacing: 0.05em;
     margin-top: 14px;
+    color: #111111;
   }
 
   .p-desc {
-    max-width: 560px; margin: 0 auto;
-    padding: clamp(30px, 5vh, 50px) 20px;
-    font-size: 13px; line-height: 2; letter-spacing: 0.03em; color: var(--ink-dim);
-    text-align: center; border-top: 1px solid var(--line);
+    max-width: 620px; margin: 0 auto;
+    padding: clamp(30px, 5vh, 50px) 20px clamp(60px, 10vh, 110px);
+    font-size: 15px; line-height: 1.9; letter-spacing: 0.01em; color: rgba(17, 17, 17, 0.72);
+    text-align: center; border-top: 1px solid #EEEEEE;
   }
 
   .p-controls {
@@ -398,20 +395,27 @@
     return obj;
   }
   const ARCHIVES = [
-    { id: '001', name: "THERE'S NO PEACE.", price: 450, sealed: false, images: { ...archiveImages('001'), presentation: 'assets/archive/001/presentation-nobg.png' } },
-    { id: '002', name: 'NOTHING TO PROVE.', price: 450, sealed: false, images: archiveImages('002') },
-    { id: '003', name: 'UNKNOWN.', price: 450, sealed: false, images: archiveImages('003') },
-    { id: '004', name: 'WOAT.', price: 450, sealed: false, images: archiveImages('004') },
-    { id: '005', name: 'VOID.', price: 450, sealed: false, images: archiveImages('005') },
-    { id: '006', name: 'UNSCRIPTED.', price: 450, sealed: false, images: archiveImages('006') },
-    { id: '007', name: 'REBIRTH.', price: 450, sealed: false, images: archiveImages('007') },
-    { id: '008', name: 'ECLIPSE.', price: 450, sealed: false, images: archiveImages('008') },
-    { id: '009', name: '404.', price: 450, sealed: false, images: archiveImages('009') },
-    { id: '010', name: 'DELUSION.', price: 450, sealed: false, images: archiveImages('010') },
-  ];
-  const IMAGE_SLOTS = [
-    { key: 'front', label: 'Front' },
-    { key: 'back', label: 'Back' },
+    { id: '001', name: "THERE'S NO PEACE.", price: 450, sealed: false,
+      images: { ...archiveImages('001'), presentation: 'assets/archive/001/presentation-nobg.png' },
+      description: "The world never truly goes quiet. Every day brings another expectation, another opinion, another reason to become someone you're not. THERE'S NO PEACE isn't about escaping the noise. It's about finding the strength to keep moving through it. Peace isn't given. It's earned." },
+    { id: '002', name: 'NOTHING TO PROVE.', price: 450, sealed: false, images: archiveImages('002'),
+      description: "The loudest people usually have the most to prove. Those who know who they are don't chase validation. They build quietly, move deliberately, and let time speak for them. NOTHING TO PROVE is a reminder that confidence never asks for permission." },
+    { id: '003', name: 'UNKNOWN.', price: 450, sealed: false, images: archiveImages('003'),
+      description: "Every legend begins as a stranger. Before the recognition, before the respect, there is the unknown. This archive celebrates the stage where no one believes in you except yourself because that's where every real story begins." },
+    { id: '004', name: 'WOAT.', price: 450, sealed: false, images: archiveImages('004'),
+      description: "Not everyone will understand your journey. Some will doubt you. Others will laugh before they applaud. WOAT embraces every label, every criticism, and every moment of being underestimated. Sometimes becoming great begins with everyone believing you're not." },
+    { id: '005', name: 'VOID.', price: 450, sealed: false, images: archiveImages('005'),
+      description: "Growth begins in empty spaces. The moments where nothing makes sense, where direction disappears, and identity is rebuilt from silence. VOID represents the place between who you were and who you're becoming." },
+    { id: '006', name: 'UNSCRIPTED.', price: 450, sealed: false, images: archiveImages('006'),
+      description: "Life was never meant to follow a perfect script. The best stories happen when plans fall apart and instinct takes over. UNSCRIPTED is made for those creating their own path instead of following someone else's." },
+    { id: '007', name: 'REBIRTH.', price: 450, sealed: false, images: archiveImages('007'),
+      description: "Some chapters deserve to end. REBIRTH is about choosing transformation over comfort, letting go of old versions of yourself, and stepping forward without carrying yesterday's weight. Not everyone gets a second beginning. Those who do never waste it." },
+    { id: '008', name: 'ECLIPSE.', price: 450, sealed: false, images: archiveImages('008'),
+      description: "Even the brightest light can disappear for a moment. Darkness doesn't mean defeat. It simply means the story isn't finished. ECLIPSE reminds you that every shadow eventually moves, revealing something stronger than before." },
+    { id: '009', name: '404.', price: 450, sealed: false, images: archiveImages('009'),
+      description: "The world constantly tells you who you should become. 404 rejects every expectation. Identity cannot be found through algorithms, trends, or approval. Sometimes the most authentic version of yourself is the one nobody can locate." },
+    { id: '010', name: 'DELUSION.', price: 450, sealed: false, images: archiveImages('010'),
+      description: "Every extraordinary achievement started as someone else's impossible idea. They called it unrealistic, irrational, even delusional. DELUSION is dedicated to those who choose belief over certainty and ambition over acceptance. History is written by people who refused to think small." },
   ];
   const bySlug = id => ARCHIVES.find(a => a.id === id);
 
@@ -470,25 +474,25 @@
   function paintProduct(id) {
     const a = bySlug(id);
     const host = document.getElementById('productHost');
-    if (!a || a.sealed) { host.innerHTML = '<div class="p-section">Archive not found.</div>'; return; }
+    if (!a || a.sealed) { host.innerHTML = '<div style="padding:80px 20px;text-align:center;">Archive not found.</div>'; return; }
 
     selectedSize = null;
     qty = 1;
 
     host.innerHTML = `
       <div class="product-fade">
-        ${IMAGE_SLOTS.map((s, i) => `
-          <div class="p-section" style="padding-top:${i === 0 ? 'clamp(40px,8vh,80px)' : ''}">
-            <div class="p-image">${mediaBlock(a, s.key, s.label, true)}</div>
+        <div class="p-top">
+          <div class="p-hero">
+            <div class="p-hero-media"><img src="${a.images.presentation}" alt="${a.name}"></div>
           </div>
-        `).join('')}
 
-        <div class="p-heading">
-          <div class="num">Archive ${a.id}</div>
-          <h1 class="black">${a.name}</h1>
+          <div class="p-heading">
+            <div class="num">Archive ${a.id}</div>
+            <h1 class="black">${a.name}</h1>
+          </div>
+
+          <p class="p-desc">${a.description}</p>
         </div>
-
-        <p class="p-desc">Description coming soon — this piece is part of the PARADOX Drop 001 archive.</p>
 
         <div class="p-controls">
           <div class="p-block">
