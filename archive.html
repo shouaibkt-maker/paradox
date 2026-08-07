@@ -86,70 +86,79 @@
 
   main { max-width: 1100px; margin: 0 auto; }
 
-  /* ===================== ARCHIVE GRID ===================== */
+  /* ===================== ARCHIVE GRID — white exhibition theme ===================== */
   #view-grid { display: none; }
   #view-grid.active { display: block; }
 
+  #view-grid {
+    background: #FFFFFF;
+    color: #111111;
+  }
+  #view-grid header.top { border-bottom: 1px solid #EEEEEE; }
+  #view-grid header.top .brand img { filter: invert(1); }
+  #view-grid header.top .label { color: rgba(17, 17, 17, 0.45); }
+
   .grid-intro {
     text-align: center;
-    padding: clamp(50px, 10vh, 100px) 20px clamp(30px, 6vh, 60px);
+    padding: clamp(60px, 12vh, 120px) 20px clamp(30px, 6vh, 60px);
   }
-  .grid-intro .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: var(--ink-dim); }
+  .grid-intro .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: rgba(17, 17, 17, 0.4); }
   .grid-intro h1 {
     font-family: 'Anton', sans-serif;
     font-size: clamp(32px, 6vw, 56px);
     letter-spacing: 0.08em;
     margin-top: 18px;
+    color: #111111;
   }
 
   .archive-card {
     display: flex; flex-direction: column; align-items: center;
-    padding: clamp(36px, 7vh, 70px) 20px;
-    border-top: 1px solid var(--line);
+    padding: clamp(64px, 15vh, 150px) 20px;
+    border-top: 1px solid #EEEEEE;
     opacity: 0; transform: translateY(30px);
     transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    cursor: pointer;
   }
   .archive-card.in-view { opacity: 1; transform: translateY(0); }
+  .archive-card:not(.sealed):focus-visible { outline: 2px solid #111111; outline-offset: 6px; }
 
   .archive-media {
-    width: min(78vw, 480px);
-    background: #f7f8fa;
-    border: 1px solid var(--line);
+    width: min(82vw, 860px);
     display: flex; align-items: center; justify-content: center;
     position: relative;
     overflow: hidden;
+    transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+  }
+  .archive-card:not(.sealed):hover .archive-media,
+  .archive-card:not(.sealed):focus-visible .archive-media {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 30px 60px rgba(17, 17, 17, 0.08);
   }
   .archive-media img { width: 100%; height: auto; display: block; }
   .archive-media .veil-num {
     font-family: 'Anton', sans-serif;
     font-size: clamp(40px, 8vw, 64px);
-    color: rgba(232, 224, 211, 0.08);
+    color: rgba(17, 17, 17, 0.08);
   }
-  .archive-media .veil-symbol { position: absolute; width: 34px; opacity: 0.14; }
+  .archive-media .veil-symbol { position: absolute; width: 34px; opacity: 0.14; filter: invert(1); }
 
   .archive-num {
-    margin-top: clamp(24px, 4vh, 36px);
-    font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-dim);
+    margin-top: clamp(28px, 5vh, 44px);
+    font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; color: rgba(17, 17, 17, 0.4);
   }
   .archive-name {
     margin-top: 10px;
     font-family: 'Anton', sans-serif;
-    font-size: clamp(22px, 4vw, 36px);
+    font-size: clamp(24px, 4vw, 38px);
     letter-spacing: 0.04em;
     text-align: center;
+    color: #111111;
   }
-  .archive-enter {
-    margin-top: 20px;
-    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
-    padding-bottom: 3px; border-bottom: 1px solid var(--ink);
-    transition: opacity 0.35s var(--ease), letter-spacing 0.35s var(--ease);
-  }
-  .archive-card:not(.sealed) .archive-enter:hover { letter-spacing: 0.42em; opacity: 0.7; }
 
-  .archive-card.sealed { opacity: 0.5; }
-  .archive-card.sealed.in-view { opacity: 0.4; }
-  .archive-card.sealed .archive-media { border-style: dashed; }
-  .archive-card.sealed .archive-name { color: var(--ink-dim); font-size: clamp(14px, 2vw, 18px); letter-spacing: 0.3em; }
+  .archive-card.sealed { opacity: 0.4; cursor: default; }
+  .archive-card.sealed.in-view { opacity: 0.35; }
+  .archive-card.sealed .archive-media { border: 1px dashed #EEEEEE; }
+  .archive-card.sealed .archive-name { color: rgba(17, 17, 17, 0.4); font-size: clamp(14px, 2vw, 18px); letter-spacing: 0.3em; }
 
   /* ===================== LOADING TRANSITION ===================== */
   #loading {
@@ -383,7 +392,7 @@
   // Drop new files in that folder using the same names and they show up automatically.
   function archiveImages(id) {
     const obj = {};
-    ['hero', 'front', 'back'].forEach(s => {
+    ['presentation', 'hero', 'front', 'back'].forEach(s => {
       obj[s] = `assets/archive/${id}/${s}.jpg`;
     });
     return obj;
@@ -420,16 +429,19 @@
   function paintGrid() {
     const host = document.getElementById('cardsHost');
     host.innerHTML = ARCHIVES.map(a => `
-      <div class="archive-card ${a.sealed ? 'sealed' : ''}" data-id="${a.id}">
-        <div class="archive-media">${mediaBlock(a, 'hero', 'Hero')}</div>
+      <div class="archive-card ${a.sealed ? 'sealed' : ''}" data-id="${a.id}"
+        ${a.sealed ? '' : `tabindex="0" role="button" aria-label="Open Archive ${a.id} — ${a.name}"`}>
+        <div class="archive-media">${a.sealed ? mediaBlock(a, 'hero', 'Hero') : `<img src="${a.images.presentation}" alt="${a.name}" loading="lazy">`}</div>
         <div class="archive-num">Archive ${a.id}</div>
         <div class="archive-name black">${a.sealed ? 'Sealed' : a.name}</div>
-        ${a.sealed ? '' : `<button class="archive-enter enter-btn" data-id="${a.id}">Enter →</button>`}
       </div>
     `).join('');
 
-    host.querySelectorAll('.enter-btn').forEach(btn => {
-      btn.addEventListener('click', () => enterArchive(btn.dataset.id));
+    host.querySelectorAll('.archive-card:not(.sealed)').forEach(card => {
+      card.addEventListener('click', () => enterArchive(card.dataset.id));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterArchive(card.dataset.id); }
+      });
     });
 
     const obs = new IntersectionObserver(entries => {
