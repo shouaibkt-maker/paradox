@@ -93,7 +93,7 @@
   /* ---- header ---- */
   header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 20px clamp(20px, 4vw, 48px);
     border-bottom: 1px solid var(--line);
@@ -112,21 +112,6 @@
     width: auto;
     display: block;
   }
-  header .dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ink);
-    margin-right: 8px;
-    animation: pulse 2.4s ease-in-out infinite;
-    vertical-align: 1px;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; }
-  }
-
   /* ---- hero ---- */
   main {
     flex: 1;
@@ -392,8 +377,6 @@
   }
 
   @media (max-width: 560px) {
-    header .env { display: none; }
-    header { justify-content: center; }
     footer { flex-direction: column; gap: 10px; }
     .bg-logo { width: min(60vw, 300px); top: 40%; }
     .notify { width: min(360px, 92vw); }
@@ -413,7 +396,6 @@
     <div class="brand">
       <img src="assets/symbol-mark.png" alt="PARADOX">
     </div>
-    <span class="env"><span class="dot"></span>DROP 001 — NO HEROES</span>
   </header>
 
   <main>
