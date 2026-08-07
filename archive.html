@@ -85,6 +85,18 @@
   header.top .label {
     font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-dim);
   }
+  .hdr-right { display: flex; align-items: center; gap: 24px; }
+  .cart-btn {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--ink-dim); transition: color 0.3s var(--ease);
+  }
+  .cart-btn:hover { color: var(--ink); }
+  .cart-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 15px; height: 15px; padding: 0 3px; margin-left: 7px;
+    border-radius: 50%; background: var(--ink); color: var(--bg);
+    font-size: 9px; letter-spacing: 0; vertical-align: 1px;
+  }
 
   main { max-width: 1100px; margin: 0 auto; }
 
@@ -99,6 +111,9 @@
   #view-grid header.top { border-bottom: 1px solid #EEEEEE; }
   #view-grid header.top .brand img { filter: invert(1); }
   #view-grid header.top .label { color: rgba(17, 17, 17, 0.45); }
+  #view-grid header.top .cart-btn { color: rgba(17, 17, 17, 0.45); }
+  #view-grid header.top .cart-btn:hover { color: #111111; }
+  #view-grid header.top .cart-count { background: #111111; color: #FFFFFF; }
 
   .grid-intro {
     text-align: center;
@@ -190,6 +205,9 @@
   #view-product header.top .brand img { filter: invert(1); }
   #view-product header.top .back { color: rgba(17, 17, 17, 0.45); }
   #view-product header.top .back:hover { color: #111111; }
+  #view-product header.top .cart-btn { color: rgba(17, 17, 17, 0.45); }
+  #view-product header.top .cart-btn:hover { color: #111111; }
+  #view-product header.top .cart-count { background: #111111; color: #FFFFFF; }
 
   .p-hero { padding: clamp(30px, 6vh, 60px) 20px 0; display: flex; justify-content: center; }
   .p-hero-media {
@@ -299,6 +317,18 @@
   .cerror.show { opacity: 1; }
   .checkout-panel .overlay-actions { margin-top: 20px; }
 
+  /* Cart panel */
+  .cart-list { margin-top: 20px; }
+  .cart-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 0; border-top: 1px solid var(--line);
+  }
+  .cart-row:last-child { border-bottom: 1px solid var(--line); }
+  .cart-row-name { font-family: 'Anton', sans-serif; font-size: 13px; letter-spacing: 0.04em; }
+  .cart-row-meta { margin-top: 4px; font-size: 11px; color: var(--ink-dim); letter-spacing: 0.03em; }
+  .cart-row-remove { font-size: 18px; color: var(--ink-dim); line-height: 1; padding: 4px; transition: color 0.3s var(--ease); }
+  .cart-row-remove:hover { color: var(--ink); }
+
   @media (max-width: 560px) {
     header.top .label { display: none; }
   }
@@ -326,7 +356,10 @@
 <div id="view-grid">
   <header class="top">
     <a class="brand" href="archive.html"><img src="assets/symbol-mark.png" alt="PARADOX"></a>
-    <span class="label">The Archive</span>
+    <div class="hdr-right">
+      <span class="label">The Archive</span>
+      <button class="cart-btn" id="cartBtnGrid" aria-label="Cart">Cart<span class="cart-count" hidden>0</span></button>
+    </div>
   </header>
   <main>
     <div class="grid-intro">
@@ -341,9 +374,17 @@
 <div id="view-product">
   <header class="top">
     <a class="brand" href="archive.html"><img src="assets/symbol-mark.png" alt="PARADOX"></a>
-    <a class="back" id="backLink" href="#/">← Archive</a>
+    <div class="hdr-right">
+      <button class="cart-btn" id="cartBtnProduct" aria-label="Cart">Cart<span class="cart-count" hidden>0</span></button>
+      <a class="back" id="backLink" href="#/">← Archive</a>
+    </div>
   </header>
   <main id="productHost"></main>
+</div>
+
+<!-- Cart -->
+<div class="overlay" id="cartPanelOverlay">
+  <div class="overlay-panel checkout-panel" id="cartPanelBody" role="dialog" aria-modal="true" aria-label="Cart"></div>
 </div>
 
 <!-- Checkout -->
@@ -498,15 +539,88 @@
     document.getElementById('qtyPlus').onclick = () => { qty = qty + 1; document.getElementById('qtyVal').textContent = qty; };
     document.getElementById('addCartBtn').onclick = () => {
       if (!selectedSize) { selectedSize = 'M'; const m = host.querySelector('.size-pill[data-size="M"]'); if (m) m.classList.add('active'); }
-      cartItem = { archive: a, size: selectedSize, qty };
-      openCheckout();
+      addToCart(a, selectedSize, qty);
+      const btn = document.getElementById('addCartBtn');
+      btn.textContent = 'Added ✓';
+      btn.disabled = true;
+      setTimeout(() => { btn.textContent = 'Add to Cart'; btn.disabled = false; }, 1100);
     };
 
     window.scrollTo(0, 0);
   }
 
   /* ---------------- CART / CHECKOUT ---------------- */
-  let cartItem = null;
+  let cart = loadCart();
+  updateCartBadges();
+
+  function loadCart() {
+    try { return JSON.parse(localStorage.getItem('paradox_cart')) || []; } catch (e) { return []; }
+  }
+  function saveCart() { localStorage.setItem('paradox_cart', JSON.stringify(cart)); }
+  function cartCount() { return cart.reduce((n, i) => n + i.qty, 0); }
+  function cartTotal() { return cart.reduce((n, i) => n + i.price * i.qty, 0); }
+  function updateCartBadges() {
+    const n = cartCount();
+    document.querySelectorAll('.cart-count').forEach(el => { el.textContent = n; el.hidden = n === 0; });
+  }
+  function addToCart(archive, size, qty) {
+    const existing = cart.find(i => i.id === archive.id && i.size === size);
+    if (existing) existing.qty += qty;
+    else cart.push({ id: archive.id, name: archive.name, price: archive.price, size, qty });
+    saveCart();
+    updateCartBadges();
+  }
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    saveCart();
+    updateCartBadges();
+    renderCartPanel();
+  }
+
+  function renderCartPanel() {
+    const body = document.getElementById('cartPanelBody');
+    if (!cart.length) {
+      body.innerHTML = `
+        <div class="k1 black">Your Cart</div>
+        <div class="k2" style="margin-top:16px;">No archives added yet.</div>
+        <div class="overlay-actions">
+          <button class="ov-btn primary" id="cartCloseBtn">Continue Exploring</button>
+        </div>
+      `;
+      document.getElementById('cartCloseBtn').onclick = () => document.getElementById('cartPanelOverlay').classList.remove('show');
+      return;
+    }
+    body.innerHTML = `
+      <div class="k1 black">Your Cart</div>
+      <div class="cart-list">
+        ${cart.map((item, i) => `
+          <div class="cart-row">
+            <div class="cart-row-info">
+              <div class="cart-row-name">${item.name}</div>
+              <div class="cart-row-meta">Size ${item.size} × ${item.qty} — ${item.price * item.qty} MAD</div>
+            </div>
+            <button class="cart-row-remove" data-i="${i}" aria-label="Remove ${item.name}">×</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="csummary">Total: <strong>${cartTotal()} MAD</strong> (cash on delivery)</div>
+      <div class="overlay-actions">
+        <button class="ov-btn" id="cartContinueBtn">Continue Exploring</button>
+        <button class="ov-btn primary" id="cartCheckoutBtn">Checkout</button>
+      </div>
+    `;
+    body.querySelectorAll('.cart-row-remove').forEach(btn => { btn.onclick = () => removeFromCart(parseInt(btn.dataset.i, 10)); });
+    document.getElementById('cartContinueBtn').onclick = () => document.getElementById('cartPanelOverlay').classList.remove('show');
+    document.getElementById('cartCheckoutBtn').onclick = () => {
+      document.getElementById('cartPanelOverlay').classList.remove('show');
+      openCheckout();
+    };
+  }
+  function openCartPanel() {
+    renderCartPanel();
+    document.getElementById('cartPanelOverlay').classList.add('show');
+  }
+  document.querySelectorAll('.cart-btn').forEach(btn => { btn.onclick = openCartPanel; });
 
   // Click the dark backdrop (not the panel itself) or press Escape to dismiss either overlay.
   document.querySelectorAll('.overlay').forEach(ov => {
@@ -521,8 +635,8 @@
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqeHVienBwZ3B5enNkcnJ2Y2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MTQyMDcsImV4cCI6MjEwMDQ5MDIwN30.AUDSY-nIsn4pp--jiu5woSh81sVDeCpz7fBwfenF5xs';
 
   function openCheckout() {
-    const { archive, size, qty } = cartItem;
-    const total = archive.price * qty;
+    if (!cart.length) return;
+    const total = cartTotal();
     const body = document.getElementById('checkoutBody');
     body.innerHTML = `
       <div class="k1 black">Complete Order</div>
@@ -532,7 +646,7 @@
       <div class="cfield"><label>Address</label><input id="coAddress" required></div>
       <div class="cfield"><label>Notes (optional)</label><textarea id="coNotes" rows="2"></textarea></div>
       <div class="csummary">
-        <strong>${archive.name}</strong> — Size ${size} × ${qty}<br>
+        ${cart.map(i => `<strong>${i.name}</strong> — Size ${i.size} × ${i.qty}<br>`).join('')}
         Total: <strong>${total} MAD</strong> (cash on delivery)
       </div>
       <p class="cerror" id="coError">Something went wrong. Please try again.</p>
@@ -547,7 +661,8 @@
   }
 
   function submitOrder() {
-    const { archive, size, qty } = cartItem;
+    const items = cart;
+    const total = cartTotal();
     const name = document.getElementById('coName').value.trim();
     const phone = document.getElementById('coPhone').value.trim();
     const city = document.getElementById('coCity').value.trim();
@@ -574,18 +689,21 @@
         phone: phone,
         city: city,
         address: address,
-        items: [{ name: archive.name + ' (Archive ' + archive.id + ')', qty: qty, unitPrice: archive.price }],
-        total: archive.price * qty,
-        notes: notes + (notes ? ' — ' : '') + 'Size: ' + size,
+        items: items.map(i => ({ name: i.name + ' (Archive ' + i.id + ', Size ' + i.size + ')', qty: i.qty, unitPrice: i.price })),
+        total: total,
+        notes: notes,
         source: 'website',
       }),
     })
       .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .then(rows => {
+        cart = [];
+        saveCart();
+        updateCartBadges();
         const body = document.getElementById('checkoutBody');
         body.innerHTML = `
           <div class="k1 black">Order Received</div>
-          <div class="pname">${archive.name}</div>
+          <div class="pname">${items.length} Archive${items.length > 1 ? 's' : ''} Secured</div>
           <div class="k2">We'll reach out to confirm delivery.<br>Welcome to the archive.</div>
           <div class="overlay-actions">
             <button class="ov-btn primary" id="doneBtn">Continue Exploring</button>
