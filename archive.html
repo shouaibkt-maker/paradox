@@ -342,19 +342,6 @@
   <main id="productHost"></main>
 </div>
 
-<!-- Add to cart confirmation -->
-<div class="overlay" id="cartOverlay">
-  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Archive secured">
-    <div class="k1 black">Archive Secured.</div>
-    <div class="pname" id="cartProductName"></div>
-    <div class="k2">Has been added.</div>
-    <div class="overlay-actions">
-      <button class="ov-btn" id="continueExploringBtn">Continue Exploring</button>
-      <button class="ov-btn primary" id="goCheckoutBtn">Checkout</button>
-    </div>
-  </div>
-</div>
-
 <!-- Checkout -->
 <div class="overlay" id="checkoutOverlay">
   <div class="overlay-panel checkout-panel" id="checkoutBody" role="dialog" aria-modal="true" aria-label="Checkout"></div>
@@ -507,7 +494,8 @@
     document.getElementById('qtyPlus').onclick = () => { qty = qty + 1; document.getElementById('qtyVal').textContent = qty; };
     document.getElementById('addCartBtn').onclick = () => {
       if (!selectedSize) { selectedSize = 'M'; const m = host.querySelector('.size-pill[data-size="M"]'); if (m) m.classList.add('active'); }
-      openCartOverlay(a);
+      cartItem = { archive: a, size: selectedSize, qty };
+      openCheckout();
     };
 
     window.scrollTo(0, 0);
@@ -515,19 +503,6 @@
 
   /* ---------------- CART / CHECKOUT ---------------- */
   let cartItem = null;
-
-  function openCartOverlay(archive) {
-    cartItem = { archive, size: selectedSize, qty };
-    document.getElementById('cartProductName').textContent = archive.name;
-    document.getElementById('cartOverlay').classList.add('show');
-  }
-  document.getElementById('continueExploringBtn').onclick = () => {
-    document.getElementById('cartOverlay').classList.remove('show');
-  };
-  document.getElementById('goCheckoutBtn').onclick = () => {
-    document.getElementById('cartOverlay').classList.remove('show');
-    openCheckout();
-  };
 
   // Click the dark backdrop (not the panel itself) or press Escape to dismiss either overlay.
   document.querySelectorAll('.overlay').forEach(ov => {
