@@ -136,14 +136,8 @@
     text-align: center;
     padding: clamp(60px, 12vh, 120px) 20px clamp(30px, 6vh, 60px);
   }
-  .grid-intro .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: rgba(17, 17, 17, 0.4); }
-  .grid-intro h1 {
-    font-family: 'Anton', sans-serif;
-    font-size: clamp(32px, 6vw, 56px);
-    letter-spacing: 0.08em;
-    margin-top: 18px;
-    color: #111111;
-  }
+  .grid-intro .kicker-img { display: block; margin: 0 auto; width: clamp(200px, 34vw, 460px); height: auto; }
+  .grid-intro .wordmark-img { display: block; margin: 14px auto 0; width: clamp(260px, 42vw, 600px); height: auto; }
 
   .archive-card {
     display: flex; flex-direction: column; align-items: center;
@@ -380,8 +374,8 @@
   </header>
   <main>
     <div class="grid-intro">
-      <p class="kicker">Not for everyone</p>
-      <h1 class="black">THE ARCHIVE</h1>
+      <img class="kicker-img" src="assets/not-for-everyone-black.png" alt="Not for everyone">
+      <img class="wordmark-img" src="assets/the-archive-wordmark-black.png" alt="THE ARCHIVE">
     </div>
     <div id="cardsHost"></div>
   </main>
