@@ -256,13 +256,16 @@
     background: rgba(11, 11, 11, 0.92);
     display: none; align-items: center; justify-content: center;
     padding: 20px;
+    overflow-y: auto;
   }
   .overlay.show { display: flex; }
   .overlay-panel {
     width: min(420px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
     border: 1px solid var(--line);
     background: var(--bg);
-    padding: clamp(32px, 6vh, 48px) clamp(24px, 5vw, 40px);
+    padding: clamp(24px, 4vh, 36px) clamp(20px, 5vw, 32px);
     text-align: center;
     animation: fadeUp 0.6s var(--ease) both;
   }
@@ -282,18 +285,19 @@
   /* Checkout */
   .checkout-panel { width: min(480px, 100%); text-align: left; }
   .checkout-panel .k1 { text-align: center; }
-  .cfield { margin-top: 16px; }
-  .cfield label { display: block; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 8px; }
+  .cfield { margin-top: 12px; }
+  .cfield label { display: block; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 5px; }
   .cfield input, .cfield textarea {
     width: 100%; background: transparent; border: 1px solid var(--line); color: var(--ink);
-    font-family: 'Archivo', sans-serif; font-size: 13px; padding: 12px 14px; outline: none;
+    font-family: 'Archivo', sans-serif; font-size: 13px; padding: 9px 12px; outline: none;
     transition: border-color 0.3s var(--ease);
   }
   .cfield input:focus, .cfield textarea:focus { border-color: var(--ink); }
-  .csummary { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-dim); letter-spacing: 0.05em; }
+  .csummary { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-dim); letter-spacing: 0.05em; }
   .csummary strong { color: var(--ink); }
-  .cerror { margin-top: 12px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-dim); opacity: 0; transition: opacity 0.3s var(--ease); text-align: center; }
+  .cerror { margin-top: 10px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-dim); opacity: 0; transition: opacity 0.3s var(--ease); text-align: center; }
   .cerror.show { opacity: 1; }
+  .checkout-panel .overlay-actions { margin-top: 20px; }
 
   @media (max-width: 560px) {
     header.top .label { display: none; }
