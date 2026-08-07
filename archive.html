@@ -398,7 +398,7 @@
     return obj;
   }
   const ARCHIVES = [
-    { id: '001', name: "THERE'S NO PEACE.", price: 450, sealed: false, images: archiveImages('001') },
+    { id: '001', name: "THERE'S NO PEACE.", price: 450, sealed: false, images: { ...archiveImages('001'), presentation: 'assets/archive/001/presentation-nobg.png' } },
     { id: '002', name: 'NOTHING TO PROVE.', price: 450, sealed: false, images: archiveImages('002') },
     { id: '003', name: 'UNKNOWN.', price: 450, sealed: false, images: archiveImages('003') },
     { id: '004', name: 'WOAT.', price: 450, sealed: false, images: archiveImages('004') },
