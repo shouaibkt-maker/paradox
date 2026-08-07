@@ -70,10 +70,12 @@
 
   /* ===================== SHARED HEADER ===================== */
   header.top {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: flex-end;
     padding: 20px clamp(20px, 4vw, 48px);
     border-bottom: 1px solid var(--line);
+    position: relative;
   }
+  header.top .brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   header.top .brand img { height: 26px; width: auto; display: block; }
   header.top .back {
     font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
