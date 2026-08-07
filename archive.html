@@ -53,10 +53,16 @@
     height: auto;
   }
   #introWelcome {
-    font-size: clamp(10px, 1.3vw, 13px);
-    line-height: 2.4;
-    letter-spacing: 0.32em;
     animation: stepFade 3.4s var(--ease) 1.8s forwards;
+  }
+  #introWelcome .welcome-row {
+    display: block;
+  }
+  #introWelcome .welcome-row img {
+    display: block;
+    margin: 0 auto;
+    width: clamp(180px, 27vw, 360px);
+    height: auto;
   }
   #introWelcome .big {
     display: block;
@@ -351,7 +357,7 @@
 <div id="intro">
   <div class="intro-step" id="introGranted"><img src="assets/access-granted-wordmark.png" alt="Access Granted"></div>
   <div class="intro-step" id="introWelcome">
-    Welcome to Paradox
+    <span class="welcome-row"><img src="assets/welcome-to-paradox.png" alt="Welcome to Paradox"></span>
     <span class="big"><img src="assets/the-archive-wordmark.png" alt="THE ARCHIVE"></span>
     <span class="not-row"><img src="assets/not-for-everyone.png" alt="Not for everyone"></span>
   </div>
