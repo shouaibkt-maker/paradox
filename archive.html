@@ -45,8 +45,12 @@
 
   .intro-step { position: absolute; opacity: 0; letter-spacing: 0.4em; text-transform: uppercase; }
   #introGranted {
-    font-size: clamp(16px, 3vw, 24px);
     animation: stepFade 2.2s var(--ease) forwards;
+  }
+  #introGranted img {
+    display: block;
+    width: clamp(220px, 32vw, 420px);
+    height: auto;
   }
   #introWelcome {
     font-size: clamp(13px, 1.8vw, 16px);
@@ -341,7 +345,7 @@
 
 <!-- ACCESS GRANTED intro (plays only on bare entry, e.g. the private link from launch email/SMS) -->
 <div id="intro">
-  <div class="intro-step black" id="introGranted">Access Granted</div>
+  <div class="intro-step" id="introGranted"><img src="assets/access-granted-wordmark.png" alt="Access Granted"></div>
   <div class="intro-step" id="introWelcome">
     Welcome to Paradox
     <span class="big"><img src="assets/the-archive-wordmark.png" alt="THE ARCHIVE"></span>
