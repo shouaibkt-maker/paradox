@@ -56,10 +56,13 @@
   }
   #introWelcome .big {
     display: block;
-    font-family: 'Metal Mania', cursive;
-    font-size: clamp(38px, 8vw, 72px);
-    letter-spacing: 0.04em;
     margin: 14px 0;
+  }
+  #introWelcome .big img {
+    display: block;
+    margin: 0 auto;
+    width: clamp(280px, 42vw, 560px);
+    height: auto;
   }
   @keyframes stepFade {
     0% { opacity: 0; transform: translateY(10px); }
@@ -341,7 +344,7 @@
   <div class="intro-step black" id="introGranted">Access Granted</div>
   <div class="intro-step" id="introWelcome">
     Welcome to Paradox
-    <span class="big black">THE ARCHIVE</span>
+    <span class="big"><img src="assets/the-archive-wordmark.png" alt="THE ARCHIVE"></span>
     Not for everyone.
   </div>
 </div>
