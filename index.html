@@ -346,105 +346,10 @@
     margin-top: 18px;
   }
 
-  /* ---- featured collection carousel ---- */
-  .featured-products {
-    width: min(1080px, calc(100% - 40px));
-    margin: clamp(20px, 4vh, 36px) auto clamp(18px, 3vh, 28px);
-    animation: fadeUp 1s var(--ease-premium) 0.2s both;
-  }
-  .product-viewer {
-    position: relative;
-    min-height: clamp(430px, 66vh, 590px);
-    display: grid;
-    grid-template-rows: 1fr auto;
-    overflow: hidden;
-    background: #FFFFFF;
-    color: #111111;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
-  }
-  .product-stage {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr minmax(0, 2fr) 1fr;
-    align-items: center;
-    padding: 22px clamp(12px, 4vw, 48px) 0;
-  }
-  .featured-product-image {
-    display: block;
-    width: min(100%, 390px);
-    height: clamp(300px, 48vh, 430px);
-    object-fit: contain;
-    justify-self: center;
-    transition: opacity 0.22s ease, transform 0.5s var(--ease-premium);
-  }
-  .featured-product-image.is-changing { opacity: 0; transform: translateY(8px); }
-  .product-arrow {
-    width: 42px;
-    height: 42px;
-    justify-self: center;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(17, 17, 17, 0.16);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.82);
-    color: #111111;
-    font-size: 22px;
-    line-height: 1;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-  }
-  .product-arrow:hover, .product-arrow:focus-visible {
-    background: #111111;
-    border-color: #111111;
-    color: #FFFFFF;
-  }
-  .product-arrow:focus-visible, .product-availability:focus-visible {
-    outline: 2px solid #8b7968;
-    outline-offset: 4px;
-  }
-  .product-details {
-    padding: 0 20px clamp(22px, 4vh, 36px);
-    text-align: center;
-  }
-  .product-count {
-    color: rgba(17, 17, 17, 0.45);
-    font-size: 9px;
-    letter-spacing: 0.2em;
-  }
-  .product-title {
-    margin-top: 8px;
-    color: #1a1a1a;
-    font-family: 'Anton', sans-serif;
-    font-size: clamp(18px, 2.5vw, 24px);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .product-availability {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 8px 18px;
-    border: 1px solid rgba(17, 17, 17, 0.28);
-    border-radius: 999px;
-    color: rgba(17, 17, 17, 0.72);
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-  }
-  .product-availability:hover { background: #111111; border-color: #111111; color: #FFFFFF; }
-
   @media (max-width: 560px) {
     footer { flex-direction: column; gap: 10px; }
     .bg-logo { width: min(60vw, 300px); top: 40%; }
     .notify { width: min(360px, 92vw); }
-    .featured-products { width: calc(100% - 24px); margin: 14px auto 8px; }
-    .product-viewer { min-height: 430px; }
-    .product-stage { grid-template-columns: 42px minmax(0, 1fr) 42px; padding: 12px 8px 0; }
-    .featured-product-image { width: 100%; height: 320px; }
-    .product-arrow { width: 36px; height: 36px; font-size: 19px; }
-    .product-details { padding-bottom: 24px; }
-    main { padding-top: 38px; }
   }
 </style>
 </head>
@@ -462,21 +367,6 @@
       <img src="assets/symbol-mark.png" alt="PARADOX">
     </div>
   </header>
-
-  <section class="featured-products" aria-label="Featured PARADOX products">
-    <div class="product-viewer">
-      <div class="product-stage">
-        <button class="product-arrow" id="previousProduct" type="button" aria-label="Previous product">‹</button>
-        <img class="featured-product-image" id="featuredProductImage" src="assets/archive/001/presentation.png" alt="NOTHING TO PROVE. T-shirt front and back">
-        <button class="product-arrow" id="nextProduct" type="button" aria-label="Next product">›</button>
-      </div>
-      <div class="product-details" aria-live="polite">
-        <p class="product-count" id="productCount">01 / 04</p>
-        <h2 class="product-title" id="productTitle">NOTHING TO PROVE.</h2>
-        <a class="product-availability" id="productAvailability" href="archive.html#/archive/001">See availability</a>
-      </div>
-    </div>
-  </section>
 
   <main>
     <p class="kicker">Not for everyone</p>
@@ -551,35 +441,6 @@
 
   document.getElementById('landingView').hidden = LAUNCH_MODE;
   document.getElementById('shopView').hidden = !LAUNCH_MODE;
-
-  const featuredProducts = [
-    { id: '001', name: 'NOTHING TO PROVE.', image: 'assets/archive/001/presentation.png' },
-    { id: '002', name: "THERE'S NO PEACE.", image: 'assets/archive/002/presentation.png' },
-    { id: '003', name: 'UNKNOWN.', image: 'assets/archive/003/presentation.png' },
-    { id: '004', name: 'UNSCRIPTED.', image: 'assets/archive/004/presentation.png' },
-  ];
-  let featuredIndex = 0;
-  const featuredImage = document.getElementById('featuredProductImage');
-  const featuredTitle = document.getElementById('productTitle');
-  const featuredCount = document.getElementById('productCount');
-  const featuredAvailability = document.getElementById('productAvailability');
-
-  function showFeaturedProduct(index) {
-    featuredIndex = (index + featuredProducts.length) % featuredProducts.length;
-    const product = featuredProducts[featuredIndex];
-    featuredImage.classList.add('is-changing');
-    window.setTimeout(() => {
-      featuredImage.src = product.image;
-      featuredImage.alt = `${product.name} T-shirt front and back`;
-      featuredTitle.textContent = product.name;
-      featuredCount.textContent = `${String(featuredIndex + 1).padStart(2, '0')} / ${String(featuredProducts.length).padStart(2, '0')}`;
-      featuredAvailability.href = `archive.html#/archive/${product.id}`;
-      featuredImage.classList.remove('is-changing');
-    }, 140);
-  }
-
-  document.getElementById('previousProduct').addEventListener('click', () => showFeaturedProduct(featuredIndex - 1));
-  document.getElementById('nextProduct').addEventListener('click', () => showFeaturedProduct(featuredIndex + 1));
 
   if (!LAUNCH_MODE) {
     const track = document.getElementById('marqueeTrack');

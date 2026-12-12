@@ -145,6 +145,83 @@
   .grid-intro .kicker-img { display: block; margin: 0 auto; width: clamp(200px, 34vw, 460px); height: auto; }
   .grid-intro .wordmark-img { display: block; margin: 14px auto 0; width: clamp(260px, 42vw, 600px); height: auto; }
 
+  /* ---- featured archive carousel ---- */
+  .archive-featured { padding: clamp(28px, 5vh, 48px) 20px 0; }
+  .archive-featured-card {
+    width: min(920px, 100%);
+    min-height: clamp(390px, 58vh, 520px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+    background: #F7F7F5;
+    box-shadow: 0 22px 60px rgba(17, 17, 17, 0.1);
+  }
+  .archive-featured-stage {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+    align-items: center;
+    padding: 18px clamp(12px, 4vw, 40px) 0;
+  }
+  .archive-featured-image {
+    display: block;
+    width: min(100%, 410px);
+    height: clamp(270px, 40vh, 370px);
+    object-fit: contain;
+    justify-self: center;
+    transition: opacity 0.22s ease, transform 0.45s var(--ease);
+  }
+  .archive-featured-image.is-changing { opacity: 0; transform: translateY(8px); }
+  .archive-featured-arrow {
+    width: 40px;
+    height: 40px;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(17, 17, 17, 0.18);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    color: #111111;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .archive-featured-arrow:hover, .archive-featured-arrow:focus-visible {
+    background: #111111;
+    border-color: #111111;
+    color: #FFFFFF;
+  }
+  .archive-featured-arrow:focus-visible, .archive-featured-link:focus-visible {
+    outline: 2px solid #8b7968;
+    outline-offset: 4px;
+  }
+  .archive-featured-details { padding: 0 20px clamp(22px, 4vh, 34px); text-align: center; }
+  .archive-featured-count { color: rgba(17, 17, 17, 0.45); font-size: 9px; letter-spacing: 0.2em; }
+  .archive-featured-title {
+    margin-top: 8px;
+    color: #1a1a1a;
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(18px, 2.5vw, 24px);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .archive-featured-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 18px;
+    border: 1px solid rgba(17, 17, 17, 0.28);
+    border-radius: 999px;
+    color: rgba(17, 17, 17, 0.72);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .archive-featured-link:hover { background: #111111; border-color: #111111; color: #FFFFFF; }
+
   .archive-card {
     display: flex; flex-direction: column; align-items: center;
     padding: clamp(64px, 15vh, 150px) 20px;
@@ -348,6 +425,12 @@
 
   @media (max-width: 560px) {
     header.top .label { display: none; }
+    .archive-featured { padding: 18px 12px 0; }
+    .archive-featured-card { min-height: 390px; }
+    .archive-featured-stage { grid-template-columns: 38px minmax(0, 1fr) 38px; padding: 12px 6px 0; }
+    .archive-featured-image { width: 100%; height: 280px; }
+    .archive-featured-arrow { width: 34px; height: 34px; font-size: 18px; }
+    .archive-featured-details { padding-bottom: 22px; }
   }
 </style>
 </head>
@@ -379,6 +462,20 @@
     </div>
   </header>
   <main>
+    <section class="archive-featured" aria-label="Featured archive products">
+      <div class="archive-featured-card">
+        <div class="archive-featured-stage">
+          <button class="archive-featured-arrow" id="archivePrevious" type="button" aria-label="Previous product">‹</button>
+          <img class="archive-featured-image" id="archiveFeaturedImage" src="assets/archive/001/presentation.png" alt="NOTHING TO PROVE. T-shirt front and back">
+          <button class="archive-featured-arrow" id="archiveNext" type="button" aria-label="Next product">›</button>
+        </div>
+        <div class="archive-featured-details" aria-live="polite">
+          <p class="archive-featured-count" id="archiveFeaturedCount">01 / 04</p>
+          <h2 class="archive-featured-title" id="archiveFeaturedTitle">NOTHING TO PROVE.</h2>
+          <a class="archive-featured-link" id="archiveFeaturedLink" href="#/archive/001">See availability</a>
+        </div>
+      </div>
+    </section>
     <div class="grid-intro">
       <img class="kicker-img" src="assets/not-for-everyone-black.png" alt="Not for everyone">
       <img class="wordmark-img" src="assets/the-archive-wordmark-black.png" alt="THE ARCHIVE">
@@ -445,6 +542,7 @@
   /* ---------------- GRID ---------------- */
   function paintGrid() {
     const host = document.getElementById('cardsHost');
+    paintFeaturedArchive();
     host.innerHTML = ARCHIVES.map(a => `
       <div class="archive-card ${a.sealed ? 'sealed' : ''}" data-id="${a.id}"
         ${a.sealed ? '' : `tabindex="0" role="button" aria-label="Open Archive ${a.id} — ${a.name}"`}>
@@ -465,6 +563,32 @@
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
     }, { threshold: 0.15 });
     host.querySelectorAll('.archive-card').forEach(c => obs.observe(c));
+  }
+
+  let featuredArchiveIndex = 0;
+  function paintFeaturedArchive() {
+    const image = document.getElementById('archiveFeaturedImage');
+    const title = document.getElementById('archiveFeaturedTitle');
+    const count = document.getElementById('archiveFeaturedCount');
+    const link = document.getElementById('archiveFeaturedLink');
+
+    function showFeaturedArchive(index) {
+      featuredArchiveIndex = (index + ARCHIVES.length) % ARCHIVES.length;
+      const archive = ARCHIVES[featuredArchiveIndex];
+      image.classList.add('is-changing');
+      setTimeout(() => {
+        image.src = archive.images.presentation;
+        image.alt = `${archive.name} T-shirt front and back`;
+        title.textContent = archive.name;
+        count.textContent = `${String(featuredArchiveIndex + 1).padStart(2, '0')} / ${String(ARCHIVES.length).padStart(2, '0')}`;
+        link.href = `#/archive/${archive.id}`;
+        image.classList.remove('is-changing');
+      }, 140);
+    }
+
+    document.getElementById('archivePrevious').onclick = () => showFeaturedArchive(featuredArchiveIndex - 1);
+    document.getElementById('archiveNext').onclick = () => showFeaturedArchive(featuredArchiveIndex + 1);
+    showFeaturedArchive(featuredArchiveIndex);
   }
 
   let entering = false;
